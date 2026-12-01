@@ -1,0 +1,4 @@
+streamlit
+pandas
+scikit-learn==<Cell 10 mein print hua version>
+joblib
