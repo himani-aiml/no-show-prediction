@@ -174,7 +174,7 @@ Real software rarely runs without friction on the first try. Here are two practi
 - **Training & Mentorship:** Completed as part of Data Science & Machine Learning training with **YBI Foundation** under the guidance of **Dr. Alok Yadav**.
 - **Dataset:** Kaggle Medical Appointment No-Shows Dataset.
 
-- **Live Link:** https://github.com/himani-aiml/no-show-prediction
+- **Live Link:** https://no-show-prediction-trespfb6cf7benw9ut98du.streamlit.app/
 
 ```
 
