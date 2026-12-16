@@ -2,7 +2,9 @@ import html
 import joblib
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 
+import stage
 import triage as T
 from features import BASE, DEFAULT_META, engineer, load_meta
 
@@ -35,28 +37,6 @@ header[data-testid="stHeader"], footer, #MainMenu {visibility: hidden; height: 0
 .stApp {background: radial-gradient(circle at top, #252a40 0%, #141724 100%);
         font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;}
 .block-container {padding: 1rem 2rem 1.5rem 2rem !important; max-width: 1220px !important;}
-.vn-scene {position: relative; width: 100%; height: 360px; border-radius: 18px 18px 0 0;
-  border: 3px solid #6b4c35; border-bottom: none;
-  background: radial-gradient(circle at 22% 28%, rgba(255,248,231,0.9) 0%, rgba(255,248,231,0) 42%),
-              linear-gradient(180deg, #dce8e4 0%, #efe6d8 64%, #c9b59c 64%, #b39b7d 100%);
-  overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.45);}
-.clinic-window {position: absolute; top: 34px; left: 54px; width: 210px; height: 135px;
-  background: linear-gradient(180deg, #b8dce8 0%, #e4f1f5 100%); border: 5px solid #7c5c43;
-  border-radius: 8px; box-shadow: inset 0 0 18px rgba(255,255,255,0.7);}
-.clinic-window::after {content: ""; position: absolute; left: 50%; top: 0; width: 4px; height: 100%; background: #7c5c43;}
-.clinic-board {position: absolute; top: 44px; right: 54px; width: 250px; background: #faf3e8;
-  border: 3px solid #7c5c43; border-radius: 10px; padding: 10px 14px; color: #2c211b;
-  font-size: 0.84rem; box-shadow: 0 6px 14px rgba(0,0,0,0.12);}
-.hud-bar {position: absolute; top: 14px; left: 18px; display: flex; gap: 10px; z-index: 5; flex-wrap: wrap; max-width: 80%;}
-.hud-chip {background: rgba(35,25,20,0.86); color: #fdf6ec; border: 1.5px solid #d4a373;
-  padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;}
-.character-stage {position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); z-index: 3;}
-.vn-dialogue {background: linear-gradient(180deg, #fdf8f0 0%, #f4eadc 100%); border: 3px solid #6b4c35;
-  border-radius: 0 0 18px 18px; padding: 20px 28px 18px 28px; color: #231914;
-  box-shadow: 0 16px 36px rgba(0,0,0,0.5); margin-bottom: 14px;}
-.vn-nameplate {display: inline-block; background: #2a6f68; color: #fff; font-weight: 700; font-size: 0.92rem;
-  padding: 4px 16px; border-radius: 8px; margin-bottom: 10px;}
-.vn-text {font-size: 1.15rem; line-height: 1.55; color: #231914; font-weight: 500; margin: 0;}
 .vn-safe {margin-top: 12px; background: #d9efe9; border-left: 5px solid #2a6f68; padding: 10px 14px;
   border-radius: 8px; color: #103834; font-size: 0.98rem; font-weight: 600;}
 .vn-warn {margin-top: 12px; background: #f9e3d4; border-left: 5px solid #c85a32; padding: 10px 14px;
@@ -77,31 +57,6 @@ div[data-testid="stButton"] button[kind="secondary"] {background: #2a3047 !impor
   border: 1.5px solid #64748b !important; border-radius: 10px !important; font-weight: 600 !important;}
 </style>""",
     unsafe_allow_html=True,
-)
-
-NURSE_SVG = (
-    '<svg width="260" height="295" viewBox="0 0 260 295" xmlns="http://www.w3.org/2000/svg">'
-    '<path d="M68 115 C58 175, 62 235, 76 268 L184 268 C198 235, 202 175, 192 115 Z" fill="#3b261d"/>'
-    '<path d="M52 295 C56 232, 86 206, 130 206 C174 206, 204 232, 208 295 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>'
-    '<path d="M104 208 L130 258 L156 208 Z" fill="#2a6f68"/>'
-    '<path d="M96 212 C92 248, 108 268, 130 268 C152 268, 168 248, 164 212" fill="none" stroke="#334155" stroke-width="5" stroke-linecap="round"/>'
-    '<circle cx="130" cy="272" r="9" fill="#94a3b8" stroke="#334155" stroke-width="3"/>'
-    '<rect x="116" y="176" width="28" height="34" rx="10" fill="#f6c7a9"/>'
-    '<path d="M84 114 C84 74, 176 74, 176 114 C176 158, 156 184, 130 184 C104 184, 84 158, 84 114 Z" fill="#fde0cc"/>'
-    '<ellipse cx="101" cy="144" rx="10" ry="5" fill="#f4978e" opacity="0.55"/>'
-    '<ellipse cx="159" cy="144" rx="10" ry="5" fill="#f4978e" opacity="0.55"/>'
-    '<ellipse cx="109" cy="128" rx="7.5" ry="9" fill="#1e293b"/>'
-    '<ellipse cx="151" cy="128" rx="7.5" ry="9" fill="#1e293b"/>'
-    '<circle cx="111.5" cy="125" r="2.6" fill="#ffffff"/>'
-    '<circle cx="153.5" cy="125" r="2.6" fill="#ffffff"/>'
-    '<path d="M98 114 Q109 109 119 114" fill="none" stroke="#3b261d" stroke-width="2.6" stroke-linecap="round"/>'
-    '<path d="M141 114 Q151 109 162 114" fill="none" stroke="#3b261d" stroke-width="2.6" stroke-linecap="round"/>'
-    '<path d="M120 154 Q130 163 140 154" fill="none" stroke="#b5524c" stroke-width="3" stroke-linecap="round"/>'
-    '<path d="M80 118 C82 72, 178 72, 180 118 C168 96, 152 94, 138 112 C128 96, 114 96, 102 114 C94 100, 86 104, 80 118 Z" fill="#4a3025"/>'
-    '<path d="M94 76 L104 48 L156 48 L166 76 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>'
-    '<rect x="126" y="55" width="8" height="16" rx="1.5" fill="#c85a32"/>'
-    '<rect x="122" y="59" width="16" height="8" rx="1.5" fill="#c85a32"/>'
-    "</svg>"
 )
 
 # ------------------------------------------------------------------ state
@@ -153,7 +108,7 @@ def visible_group(g):
     return [x for x in g if T.visible(x, ans)]
 
 
-scenes = ["welcome", "emergency"]
+scenes = ["greet", "welcome", "emergency"]
 if USES_HISTORY:
     scenes.append("visit")
 scenes += ["reason", "basics"]
@@ -196,10 +151,10 @@ profile = {
 flags = T.evaluate_flags(dept_key, ans) if step >= 1 else []
 
 # ------------------------------------------------------------------ nurse lines
-d_name = html.escape(dept["name"])
 LINES = {
-    "welcome": "Welcome to City Care Clinic! I'm Nurse Maya. I'll ask what the front desk normally asks, so the doctor is ready before you walk in. First, who is the patient?",
-    "emergency": "A quick safety check before anything else.",
+    "greet": "%GREETING%! Welcome to City Care Clinic. I'm Nurse Maya from the front desk. I will ask what our reception normally asks before a visit, so the doctor is ready by the time you walk in.",
+    "welcome": "Let's begin with the patient. How old are they, and what gender is on the registration card?",
+    "emergency": "First, a quick safety check before anything else.",
     "visit": "Have we met before? Past visits help me plan your appointment better.",
     "reason": "What brings you in today? Choose the closest area, or just type it in your own words.",
     "basics": "Thank you. Now a little about the problem itself.",
@@ -208,45 +163,47 @@ LINES = {
     "booking": "Last part: the booking details for this appointment.",
 }
 if isinstance(scene, tuple):
-    line = f"Now a few questions the {html.escape(dept['doctor'])} usually asks first, so the consultation can start straight on the point."
+    line = f"Now a few questions the {dept['doctor']} usually asks first, so the consultation can start straight on the point."
 elif scene == "result":
     line = ""
 else:
     line = LINES[scene]
 if scene == "reason" and route_note:
-    line += " " + html.escape(route_note)
+    line += " " + route_note
 
 hud = f"Scene {step + 1} of {len(scenes)}" if scene != "result" else "Check-in complete"
-board = (f"<strong>Patient log</strong><br>{age} yrs • {html.escape(gender)}<br>"
+board = (f"<strong>Patient log</strong><br>{age} yrs &bull; {html.escape(gender)}<br>"
          f"Area: {html.escape(dept['name'])}<br>{html.escape(MODEL_TAG)}")
 
+follow, follow_kind, rich = "", "safe", None
 if scene == "result":
     risk = risk_for()
     tier = T.risk_tier(risk)
     top = T.top_level(flags)
+    doc = dept["doctor"]
     if top == "emergency":
-        body = ('<p class="vn-text">"Thank you. Some of your answers need <strong>urgent attention</strong>. '
-                'I am alerting the doctor now. Please do not wait in the normal queue."</p>'
-                f'<div class="vn-warn">Emergency: tell the front desk now, or call {T.EMERGENCY_NUMBER}.</div>')
+        line = "Thank you. Some of your answers need urgent attention. I am alerting the doctor now. Please do not wait in the normal queue."
+        follow, follow_kind = f"Emergency: tell the front desk now, or call {T.EMERGENCY_NUMBER}.", "warn"
     elif risk >= THRESHOLD:
-        body = (f'<p class="vn-text">"Thank you! Your details are ready for the {html.escape(dept["doctor"])}. '
-                f'The estimated no-show risk for this slot is <strong>{risk:.0%}</strong> ({tier.lower()}, above our 50% line)."</p>'
-                '<div class="vn-warn">I will add a backup patient to the waiting list and confirm by phone before the visit.</div>')
+        line = (f"Thank you! Your details are ready for the {doc}. The estimated no-show risk for this slot is "
+                f"{risk:.0%} ({tier.lower()}, above our 50% line).")
+        rich = html.escape(line).replace(f"{risk:.0%}", f"<strong>{risk:.0%}</strong>", 1)
+        follow, follow_kind = "I will add a backup patient to the waiting list and confirm by phone before the visit.", "warn"
     else:
-        body = (f'<p class="vn-text">"Thank you! Your details are ready for the {html.escape(dept["doctor"])}. '
-                f'The estimated no-show risk for this slot is <strong>{risk:.0%}</strong> ({tier.lower()}), so attendance looks reliable."</p>'
-                '<div class="vn-safe">Your slot is confirmed as normal. I will contact you only if something changes.</div>')
-    dialogue = f'<div class="vn-dialogue"><div class="vn-nameplate">Nurse Maya • Check-in result</div>{body}</div>'
-else:
-    plate = f"Nurse Maya • {hud}"
-    dialogue = f'<div class="vn-dialogue"><div class="vn-nameplate">{plate}</div><p class="vn-text">"{line}"</p></div>'
+        line = (f"Thank you! Your details are ready for the {doc}. The estimated no-show risk for this slot is "
+                f"{risk:.0%} ({tier.lower()}), so attendance looks reliable.")
+        rich = html.escape(line).replace(f"{risk:.0%}", f"<strong>{risk:.0%}</strong>", 1)
+        follow, follow_kind = "Your slot is confirmed as normal. I will contact you only if something changes.", "safe"
 
-st.markdown(
-    f'<div class="vn-scene"><div class="hud-bar"><span class="hud-chip">🏥 City Care Reception</span>'
-    f'<span class="hud-chip">{hud}</span><span class="hud-chip">{dept["icon"]} {d_name}</span></div>'
-    f'<div class="clinic-window"></div><div class="clinic-board">{board}</div>'
-    f'<div class="character-stage">{NURSE_SVG}</div></div>{dialogue}',
-    unsafe_allow_html=True,
+# Maya speaks each scene once. If only another field changes (for example the age), show the finished text at once.
+scene_key = str(scene)
+animate = st.session_state.get("spoken") != scene_key
+st.session_state["spoken"] = scene_key
+plate = f"Nurse Maya \u2022 {hud}" if scene != "result" else "Nurse Maya \u2022 Check-in result"
+components.html(
+    stage.stage_html([f"\U0001F3E5 City Care Reception", hud, f"{dept['icon']} {dept['name']}"], board, plate,
+                     line, rich=rich, follow=follow, follow_kind=follow_kind, animate=animate),
+    height=560,
 )
 
 # alerts are shown on every scene once something serious is reported
@@ -258,7 +215,10 @@ if scene != "result":
         st.markdown(f'<div class="alert alert-emergency">If this is an emergency, tell the front desk now or call {T.EMERGENCY_NUMBER}.</div>', unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ scene bodies
-if scene == "welcome":
+if scene == "greet":
+    st.caption("Press Start when you are ready. Click on the dialogue box if you want to skip the typing.")
+
+elif scene == "welcome":
     c1, c2 = st.columns(2)
     with c1:
         ans["age"] = st.number_input("Patient age (years)", 0, 115, int(ans["age"]), key="w_age")
@@ -375,7 +335,7 @@ if scene == "result":
 c1, c2, _ = st.columns([1.4, 1.4, 4.2])
 if scene != "result":
     with c1:
-        label = "1. Next" if step < total - 1 else "1. Finish check-in"
+        label = "1. Start check-in" if step == 0 else ("1. Next" if step < total - 1 else "1. Finish check-in")
         if st.button(label, type="primary", use_container_width=True, key="nav_next"):
             st.session_state.step = step + 1
             st.rerun()
